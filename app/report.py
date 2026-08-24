@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date
 from pathlib import Path
 
 from app.db import get_connection
@@ -50,8 +50,14 @@ def get_all_books():
     return rows
 
 
-def generate_report() -> dict:
+def generate_report(force: bool = False) -> dict:
     """Runs the full pipeline: query -> render -> save -> record."""
+
+    if not force:
+        report_today = get_daily_report()
+        if report_today:
+            return {**report_today, "is_new": False}
+        
     con = get_connection()
     cur = con.cursor()
 
@@ -77,13 +83,27 @@ def generate_report() -> dict:
     con.commit()
     con.close()
 
-    return {"id": report_id, "path": str(output_path), "created_at": created_at}
+    return {"id": report_id, "path": str(output_path), "created_at": created_at, "is_new": True}
 
 
 def get_report_by_id(report_id: int) -> dict | None:
     con = get_connection()
     cur = con.cursor()
     cur.execute("SELECT * FROM reports WHERE id = ?", (report_id,))
+    row = cur.fetchone()
+    con.close()
+    return dict(row) if row else None
+
+
+def get_daily_report() -> dict | None:
+    """Returns today's report row if one exists, else None."""
+    con = get_connection()
+    cur = con.cursor()
+    today = date.today().isoformat()
+    cur.execute(
+        "SELECT * FROM reports WHERE date(created_at) = ? ORDER BY id DESC LIMIT 1",
+        (today,),
+    )
     row = cur.fetchone()
     con.close()
     return dict(row) if row else None
