@@ -37,3 +37,12 @@ def get_report_data():
         "expensive_books": expensives_books,
         "books_per_rating": books_per_rating,
     }
+
+
+def get_all_books():
+    con = get_connection()
+    cur = con.cursor()
+    cur.execute("SELECT title, price, rating, url FROM books ORDER BY id")
+    rows = [dict(row) for row in cur.fetchall()]
+    cur.close()
+    return rows
