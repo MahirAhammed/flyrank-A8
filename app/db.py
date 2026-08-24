@@ -19,5 +19,16 @@ def init_db():
         )
         """
     )
+
+    cur.execute(
+        """
+        CREATE TABLE IF NOT EXISTS reports (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            path TEXT NOT NULL,
+            created_at REAL NOT NULL
+        )
+        """
+    )
+
     con.commit()
     con.close()

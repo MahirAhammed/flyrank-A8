@@ -1,8 +1,10 @@
-"SELECT COUNT(*) FROM BOOKS"
-"SELECT AVG(price) as avg_price FROM books"
-"SELECT * FROM books ORDER BY price desc LIMIT 5"
-"SELECT COUNT(*) as number FROM books GROUP BY rating"
+from datetime import datetime
+from pathlib import Path
+
 from app.db import get_connection
+from app.render import build_html, render_pdf
+
+REPORTS_DIR = Path(__file__).resolve().parent.parent / "reports"
 
 def get_report_data():
     con = get_connection()
@@ -46,3 +48,42 @@ def get_all_books():
     rows = [dict(row) for row in cur.fetchall()]
     cur.close()
     return rows
+
+
+def generate_report() -> dict:
+    """Runs the full pipeline: query -> render -> save -> record."""
+    con = get_connection()
+    cur = con.cursor()
+
+    report_data = get_report_data()
+    all_books = get_all_books()
+    html = build_html(report_data, all_books)
+
+    created_at = datetime.now().isoformat()
+
+    cur.execute(
+        "INSERT INTO reports (path, created_at) VALUES (?, ?)",
+        ("", created_at),
+    )
+    report_id = cur.lastrowid
+
+    output_path = REPORTS_DIR / f"{report_id}.pdf"
+    render_pdf(html, str(output_path))
+
+    cur.execute(
+        "UPDATE reports SET path = ? WHERE id = ?",
+        (str(output_path), report_id),
+    )
+    con.commit()
+    con.close()
+
+    return {"id": report_id, "path": str(output_path), "created_at": created_at}
+
+
+def get_report_by_id(report_id: int) -> dict | None:
+    con = get_connection()
+    cur = con.cursor()
+    cur.execute("SELECT * FROM reports WHERE id = ?", (report_id,))
+    row = cur.fetchone()
+    con.close()
+    return dict(row) if row else None
