@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 from app.db import init_db, get_connection
 
-BOOKS_JSON = Path(__file__).resolve().parent / "books.json"
+BOOKS_JSON = Path(__file__).resolve().parent.parent / "books.json"
 RATINGS = {"One": 1, "Two": 2, "Three": 3, "Four": 4, "Five": 5,}
 
 def seed_records():
