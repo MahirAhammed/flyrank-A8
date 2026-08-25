@@ -32,7 +32,7 @@ SELECT rating, COUNT(*) AS count FROM books GROUP BY rating ORDER BY rating;
 
 ## POST -> download
 
-\`\`\`bash
+```
 $ time curl -i -X POST http://127.0.0.1:8000/reports
 HTTP/1.1 201 Created
 {"id": 1, "file": "/reports/1/file"}
@@ -42,7 +42,7 @@ $ curl -o my-report.pdf http://127.0.0.1:8000/reports/1/file
 # Downloads 3 page PDF
 $ file my-report.pdf 
 my-report.pdf: PDF document, version 1.4, 3 page(s)
-\`\`\`
+```
 
 ## Stage 4: Request time
 > Move the process to background job once report generation takes long enough that a user is left waiting more than a couple of seconds, or once multiple users can hit `POST /reports` concurrently.
