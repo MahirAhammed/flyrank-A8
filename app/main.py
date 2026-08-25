@@ -21,8 +21,8 @@ def health():
 
 
 @app.post("/reports")
-def create_report(req: CreateReportRequest):
-    report = generate_report(force= req.force)
+def create_report(req: CreateReportRequest = CreateReportRequest()):
+    report = generate_report(force = req.force)
     status = 201 if report["is_new"] else 200
     return JSONResponse(
         status_code= status,
